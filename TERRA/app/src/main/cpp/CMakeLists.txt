@@ -1,0 +1,12 @@
+cmake_minimum_required(VERSION 3.22)
+project(terra LANGUAGES C CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(GLUE ${ANDROID_NDK}/sources/android/native_app_glue)
+add_library(native_app_glue STATIC ${GLUE}/android_native_app_glue.c)
+target_include_directories(native_app_glue PUBLIC ${GLUE})
+add_library(terra SHARED main.cpp core/JobSystem.cpp physics/PhysicsWorld.cpp
+    platform/AndroidPlatform.cpp renderer/Renderer.cpp)
+target_compile_options(terra PRIVATE -O3 -Wall -Wno-deprecated-declarations -Wno-gnu-anonymous-struct -Wno-nested-anon-types)
+target_link_options(terra PRIVATE -u ANativeActivity_onCreate)
+target_link_libraries(terra native_app_glue android log EGL GLESv3)
